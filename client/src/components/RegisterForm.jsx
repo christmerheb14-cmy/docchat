@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function RegisterForm({ onLoggedIn }) {
+function RegisterForm({ onLoggedIn, disabled }) { // disabled = true on the live site
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -21,10 +21,11 @@ function RegisterForm({ onLoggedIn }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <label>Email <input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <label>Name <input value={name} onChange={(e) => setName(e.target.value)} /></label>
-      <label>Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <button>Register</button>
+      <label>Email <input value={email} onChange={(e) => setEmail(e.target.value)} disabled={disabled} /></label>
+      <label>Name <input value={name} onChange={(e) => setName(e.target.value)} disabled={disabled} /></label>
+      <label>Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={disabled} /></label>
+      <button disabled={disabled}>Register</button>
+      {disabled && <p role="note">Sign-up is disabled for this educational demo — new accounts can't be created on the live site. Use an account made during development.</p>}
       {error && <p role="alert">{error}</p>}
     </form>
   );

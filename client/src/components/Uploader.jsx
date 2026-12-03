@@ -1,17 +1,15 @@
 import { useState } from 'react';
 
-function Uploader({ onUploaded }) {
+function Uploader({ onUploaded, currentTitle }) { // currentTitle = the restored document's name
   const [status, setStatus] = useState('');
 
   async function handleFile(e) {
     const file = e.target.files[0];
     if (!file) return;
-    setStatus('Reading your file…');
+    setStatus(`Reading "${file.name}"…`);
     const form = new FormData(); // multipart upload
     form.append('file', file);
-    const res = await fetch('/api/upload', {
-      method: 'POST', credentials: 'include', body: form, // no Content-Type: the browser sets it
-    });
+    const res = await fetch('/api/upload', { method: 'POST', credentials: 'include', body: form });
     const data = await res.json();
     if (data.error) setStatus(data.error);
     else {
@@ -22,10 +20,14 @@ function Uploader({ onUploaded }) {
 
   return (
     <div>
-      <label>Upload a document (PDF or .txt):{' '}
-        <input type="file" accept=".pdf,.txt,.md" onChange={handleFile} />
+      {/* the <label> is the clickable button; the real <input> is hidden */}
+      <label style={{ display: 'inline-block', padding: '8px 14px', background: '#2563eb', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>
+        Choose a document (PDF or .txt)
+        <input type="file" accept=".pdf,.txt,.md" onChange={handleFile} style={{ display: 'none' }} />
       </label>
-      <p role="status">{status}</p>
+      <p role="status">
+        {status || (currentTitle ? `Current document: ${currentTitle}` : 'No document loaded yet.')}
+      </p>
     </div>
   );
 }

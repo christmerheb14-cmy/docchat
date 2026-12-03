@@ -1,38 +1,36 @@
 import { useState, useEffect } from 'react';
-import ProjectCard from './components/ProjectCard';
+import LoginForm from './components/LoginForm';
+import RegisterForm from './components/RegisterForm';
 
 function App() {
-  const [dark, setDark] = useState(false);
+  const [user, setUser] = useState(null); // null = logged out
 
-  const [serverMsg, setServerMsg] = useState('loading...');
-
-  useEffect(() => {
-    fetch('/api/health')
+  useEffect(() => { // on load, ask the server who we are
+    fetch('/api/me', { credentials: 'include' })
       .then((r) => r.json())
-      .then((data) => setServerMsg(data.message));
+      .then((data) => setUser(data.user));
   }, []);
 
-  return (
-    <main className={dark ? 'dark' : 'light'}>
-      <header>
-        <h1>My Portfolio</h1>
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+    setUser(null);
+  }
 
-        <button onClick={() => setDark(!dark)}>
-          Toggle theme
-        </button>
-      </header>
+  if (user) { // LOGGED IN
+    return (
+      <main>
+        <p>Hi, {user.name}!</p>
+        <button onClick={logout}>Log out</button>
+      </main>
+    );
+  }
 
-      <p>Server says: {serverMsg}</p>
-
-      <ProjectCard
-        title="Team Project"
-        description="A Flask web app."
-      />
-
-      <ProjectCard
-        title="DocChat"
-        description="React + AI you can ask about any document."
-      />
+  return ( // LOGGED OUT
+    <main>
+      <h2>Create an account</h2>
+      <RegisterForm onLoggedIn={setUser} />
+      <h2>Or log in</h2>
+      <LoginForm onLoggedIn={setUser} />
     </main>
   );
 }
